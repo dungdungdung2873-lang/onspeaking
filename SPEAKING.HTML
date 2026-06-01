@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luyện Nói B1 CILS - Thùy Dung</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #e74c3c;
+            --accent-color: #27ae60;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1, h2, h3 {
+            color: var(--primary-color);
+            text-align: center;
+        }
+
+        .mode-selection {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #34495e;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        .exam-section {
+            display: none;
+            border-top: 2px solid #eee;
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+
+        .active {
+            display: block;
+        }
+
+        .timer-box {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--secondary-color);
+            text-align: center;
+            margin: 15px 0;
+            padding: 10px;
+            background: #fdf2f2;
+            border-radius: 6px;
+            border: 1px solid #f9acd5;
+        }
+
+        .status-label {
+            text-align: center;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .hint-box {
+            background-color: #eef9f2;
+            border-left: 5px solid var(--accent-color);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .question-text {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2980b9;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .image-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .image-container img {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .transcript-container {
+            background: #efebe9;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 15px;
+            min-height: 60px;
+            border: 1px dashed #795548;
+        }
+
+        .sample-essay {
+            background: #f0f4c3;
+            border-radius: 6px;
+            padding: 20px;
+            margin-top: 25px;
+            border-left: 5px solid #afb42b;
+            display: none;
+        }
+
+        .keyword-badge {
+            display: inline-block;
+            background: #d4edda;
+            color: #155724;
+            padding: 3px 8px;
+            margin: 3px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Hệ Thống Luyện Nói B1 CILS</h1>
+    <p style="text-align:center; color: #7f8c8d;">Dành riêng cho ôn luyện cấu trúc đề thi chính thức</p>
+
+    <div class="mode-selection">
+        <button id="btn-p1" onclick="startPart1()">Phần 1: Trả lời câu hỏi ngẫu nhiên</button>
+        <button id="btn-p2" onclick="startPart2()">Phần 2: Miêu tả tranh ngẫu nhiên</button>
+    </div>
+
+    <div id="status-text" class="status-label" style="display:none;">Trạng thái</div>
+    <div id="timer" class="timer-box" style="display:none;">00:00</div>
+
+    <div id="section-p1" class="exam-section">
+        <h2 id="p1-topic-title">Chủ đề: ...</h2>
+        <div id="p1-question-num" style="text-align: center; font-weight: bold;">Câu hỏi 1/4</div>
+        <div id="p1-question" class="question-text">Câu hỏi tiếng Ý sẽ hiển thị tại đây</div>
+        
+        <div class="hint-box">
+            <strong>Từ khóa gợi ý (Giúp kích hoạt phản xạ):</strong>
+            <div id="p1-hints" style="margin-top: 10px;"></div>
+        </div>
+
+        <div style="text-align: center; margin: 20px 0;">
+            <button id="btn-next-q" onclick="nextQuestionP1()" style="display:none; background-color: var(--accent-color);">Chuyển sang câu tiếp theo</button>
+        </div>
+
+        <h3>Văn bản câu trả lời của bạn (Nhận diện từ Micro):</h3>
+        <div id="p1-transcript" class="transcript-container">Hệ thống đang nghe khi đến giờ nói...</div>
+    </div>
+
+    <div id="section-p2" class="exam-section">
+        <h2>Phần 2: Miêu tả và Phân tích tranh</h2>
+        <h3 id="p2-topic-title" style="color: var(--accent-color);">Chủ đề bức tranh: ...</h3>
+        
+        <div class="image-container">
+            <img id="p2-image" src="" alt="Hình ảnh thi nói">
+        </div>
+
+        <div style="text-align: center; margin: 20px 0;">
+            <button id="btn-show-sample" onclick="showSampleEssay()" style="display:none; background-color: #8e44ad;">Xem bài mẫu phân tích sâu</button>
+        </div>
+
+        <h3>Văn bản bài nói của bạn:</h3>
+        <div id="p2-transcript" class="transcript-container">Hệ thống đang nghe khi đến giờ nói...</div>
+
+        <div id="p2-sample" class="sample-essay">
+            <h3>Bài mẫu phát triển ý (Miêu tả + Liên hệ mở rộng):</h3>
+            <div id="p2-sample-content"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+// --- CƠ SỞ DỮ LIỆU CÂU HỎI PHẦN 1 (ĐỦ 8 CHỦ ĐỀ FILE GỬI) ---
+const part1Data = {
+    "SCUOLA (Trường học)": [
+        { q: "Perché studio italiano?", hints: ["Università di Parma", "Master", "International Business", "Futuro", "Passione"] },
+        { q: "Qual era la tua materia preferita a scuola? Perché?", hints: ["Matematica", "Statistica", "Numeri", "Logica", "FMT (Facoltà)"] },
+        { q: "Quale materia trovavi più difficile?", hints: ["Storia", "Date", "Memoria", "Difficile", "Complicato"] },
+        { q: "Quali sono le similarità (almeno 3) e le differenze (almeno 3) della scuola italiana e la scuola vietnamita?", hints: ["Similarità: esami, lezioni, professori", "Differenze: vacanze estive, voti (30 vs 10), divisa scolastica"] },
+        { q: "Com’è la vita degli studenti nella tua università?", hints: ["FMT", "Studio", "Biblioteca", "Amici", "Progetti di gruppo", "Stress"] },
+        { q: "Presentare il campo di studio e sognare cosa fare in futuro", hints: ["Contabilità (Accounting)", "FMT", "Commercialista", "Lavorare in Italia", "Manager"] },
+        { q: "Raccontami un bel ricordo dei tuoi giorni da studente", hints: ["Liceo", "Amica Thuy Tien", "6 anni", "Festa", "Esame superato"] },
+        { q: "Quali sono i vantaggi di imparare una lingua straniera?", hints: ["Lavoro", "Viaggiare", "Aprire la mente", "Nuova cultura", "Opportunità"] }
+    ],
+    "STORIA (Lịch sử)": [
+        { q: "Vi piace leggere libri di storia? A scuola o all'università vi piaceva studiare la storia?", hints: ["Preferisco psicologia", "Gialli (giallo)", "Leggere a letto", "Noioso"] },
+        { q: "Quando andavi a scuola, eri bravo/a in storia?", hints: ["Non molto", "Preferivo numeri", "Memoria debole", "Esami difficili"] },
+        { q: "Come fai a studiare bene la storia?", hints: ["Vedere film", "Mappe mentali", "Leggere libri", "Discussione"] },
+        { q: "«Un popolo che non ricorda la sua storia non ha futuro». Cosa ne pensate?", hints: ["Vero", "Identità nazionale", "Imparare dagli errori", "Passato e futuro"] },
+        { q: "Quale personaggio della storia (del vostro Paese o internazionale) vi affascina di più? Perché?", hints: ["Presidente Ho Chi Minh", "Patriota", "Sacrificio", "Pace"] },
+        { q: "Quali sono gli eventi più importanti della storia del vostro Paese? Parlatene in breve.", hints: ["Giorno dell'Indipendenza", "2 Settembre 1945", "Dichiarazione", "Libertà"] },
+        { q: "Cosa sai della storia italiana?", hints: ["Impero Romano", "Rinascimento", "Unificazione (1861)", "Firenze/Roma"] }
+    ],
+    "CULTURALE (Văn hóa)": [
+        { q: "La differenza tra nord e sud in Italia", hints: ["Nord: industria, nebbia, fretta, economia", "Sud: mare, sole, ospitalità, cibo, ritmo lento"] },
+        { q: "Momenti salienti della cultura italiana", hints: ["Arte (Rinascimento)", "Cucina (Pizza, Pasta)", "Moda (Milano)", "Opera lirica", "Famiglia"] }
+    ],
+    "VIAGGIARE (Du lịch)": [
+        { q: "Quali criteri scelgliere un albergo?", hints: ["Prezzo", "Posizione (centro)", "Recensioni", "Pulizia", "Wi-Fi gratis"] },
+        { q: "Se andassi in Italia, dove vorresti andare e perché?", hints: ["Roma", "Parma (Università)", "Pelletteria artigianale", "Colosseo", "Cibo locale"] },
+        { q: "Scegli un posto dove soggiornare in Vietnam", hints: ["Thai Nguyen (hometown)", "Ha Long Bay", "Hanoi", "Hotel 3 stelle"] },
+        { q: "Hai mai avuto un’esperienza negativa in un hotel?", hints: ["Rumore", "Camera sporca", "Personale scortese", "Wi-Fi rotto"] },
+        { q: "Secondo te, è meglio viaggiare da soli o in companhia? Perché?", hints: ["In compagnia", "Condividere ricordi", "Più sicuro", "Divertente", "Mamma/Amici"] },
+        { q: "Quali sono i vantaggi di viaggiare?", hints: ["Rilassarsi", "Nuovo cibo", "Imparare la cultura", "Foto ricordi"] },
+        { q: "Raccontaci un bellissimo viaggio della tua vita", hints: ["Viaggio a Roma", "Famiglia", "Artigianato in pelle", "Regali", "Felicità"] }
+    ],
+    "LAVORO (Công việc)": [
+        { q: "Hai mai partecipato a un colloquio?", hints: ["Sì", "Contabile (Staff)", "Esperienza", "Domande sul bilancio", "Ansia"] },
+        { q: "Cosa dovrebbe esserci nel tuo CV?", hints: ["Istruzione (FMT)", "Esperienza di contabilità", "Lingue (Italiano, Inglese)", "Competenze Excel/R Studio"] },
+        { q: "Preferisci lavorare da sola o in gruppo?", hints: ["In gruppo (Lavoro di squadra)", "Progetto di statistica (Gruppo 5)", "Aiuto reciproco", "Idee diverse"] }
+    ],
+    "SALUTE (Sức khỏe)": [
+        { q: "Secondo te, stai vivendo in modo sano?", hints: ["Abbastanza", "Mangiare verdura", "Dormire presto", "Baking (dolci la domenica)"] },
+        { q: "Cosa vorreste cambiare per vivere una vita pìu sana?", hints: ["Meno stress", "Fare più sport", "Meno caffè", "Dormire 8 ore"] },
+        { q: "Secondo te, che cos’è una vita sana?", hints: ["Equilibrio", "Mente tranquilla", "Cibo genuino", "Sport regolare"] },
+        { q: "Preferisci uno stile di vita attivo o tranquillo? Perché?", hints: ["Tranquillo", "Leggere libri", "Musica classica", "Cucinare dolci", "Pace"] },
+        { q: "Pensi che sia importante vivere in modo sano? Perché?", hints: ["Prevenzione", "Evitare malattie", "Lavorare meglio", "Felicità a lungo termine"] },
+        { q: "Chi di voi si sente stressato? Quali cose vi stressano e come reagite quando siete sotto stress?", hints: ["Esami", "Studio all'estero", "Reazione: ascoltare musica classica", "Fare un tiramisù"] },
+        { q: "Quanto vi preoccupate della vostra salute? Come vi prendete cura di voi stessi?", hints: ["Molto", "Controllo medico", "Mamma dottoressa (consigli)", "Cibo sano"] },
+        { q: "Appartenete a quella categoria di persone che seguono la diagnosi fai-da-te consultando Google oppure vi rivolgete sempre ad uno specialista?", hints: ["Specialista", "Mamma è medico", "Ospedale", "Sicurezza", "Non fidarsi di internet"] },
+        { q: "Andate spesso dal medico?", hints: ["Solo per controllo", "Prevenzione tốt hơn cura", "Certificati medici (Ecografia)"] },
+        { q: "Nel vostro Paese, le persone fanno prevenzione? Fanno uso di molti medicinali? Spiegatelo il perché.", hints: ["Meno prevenzione", "Abuso di medicinali senza ricetta", "Farmacie ovunque", "Abitudine sbagliata"] }
+    ],
+    "SPORT (Thể thao)": [
+        { q: "Fai spesso attività fisica?", hints: ["A volte", "Camminare", "Yoga", "Poco tempo a causa dello studio"] },
+        { q: "Preferisci gli sports all’aperto o gli sport al chiuso? Perché?", hints: ["Al chiuso", "Yoga", "Evitare il sole/pioggia", "Comodo"] },
+        { q: "Lo sport che molte persone praticano attualmente in Vietnam.", hints: ["Calcio (popolarissimo)", "Badminton", "Palestra (Gym)", "Corsa nei parchi"] }
+    ],
+    "OPERA - MUSICALE (Âm nhạc - Opera)": [
+        { q: "Hai mai ascoltato un’opera lirica?", hints: ["Sì, su internet", "Teatro", "Genere classico", "Voce potente"] },
+        { q: "Conosci qualche opera famosa? Raccontamela brevemente / Raccontene brevemente una.", hints: ["La Traviata (Giuseppe Verdi)", "Storia d'amore", "Parigi", "Tragico", "Violetta e Alfredo"] },
+        { q: "Secondo te, ai giovani piace ascoltare l’opera lirica? Perché?", hints: ["Pochi giovani", "Genere antico", "Difficile da capire", "Preferiscono il Pop/K-pop"] },
+        { q: "Ti piace ascoltare la musica? Perché?", hints: ["Sì, molto", "Musica classica", "Rilassarsi", "Aiuta a concentrarsi quando leggo"] },
+        { q: "Racconta di un concerto che hai ascoltato dal vivo o in Tv: chi erano gli artisti, dove l’hanno fatto, ti è piaciuto? Perché?", hints: ["Concerto in TV", "Orchestra sinfonica", "Capodanno", "Emozionante", "Musica classica"] }
+    ]
+};
+
+// --- CƠ SỞ DỮ LIỆU PHẦN 2 (TRANH THEO CHỦ ĐỀ GỢI Ý ĐẶC ĐỊNH) ---
+const part2Data = [
+    {
+        topic: "Scuola (Phòng học / Học bài)",
+        img: "https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=600",
+        sample: "<b>Miêu tả:</b> L'immagine mostra un'aula moderna / una studentessa che studia intensamente con libri e computer.<br><b>Phân tích sâu:</b> Questo mi fa pensare all'importanza dell'istruzione nella società moderna. Oggi gli studenti non usano solo libri cartacei, ma anche la tecnologia per elaborare dati (come Excel o R Studio).<br><b>Liên hệ:</b> Nella mia esperienza alla facoltà FMT, lo studio richiede molto impegno, progetti di gruppo e talvolta causa stress, ma un bell'ambiente scolastico aiuta a superare tutto."
+    },
+    {
+        topic: "Lavoro (Đi làm / Phỏng vấn tuyển dụng)",
+        img: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=600",
+        sample: "<b>Miêu tả:</b> Nella foto vediamo una situazione di colloquio di lavoro (intervista) o una riunione in ufficio.<br><b>Phân tích sâu:</b> Trovare un lavoro adatto oggi richiede non solo un buon CV con competenze linguistiche, ma anche una forte capacità di comunicazione e gestione delle emozioni sotto pressione.<br><b>Liên hệ:</b> Avendo lavorato come addetta alla contabilità finanziaria, capisco l'importanza della precisione e del lavoro di squadra (lavoro in gruppo) per raggiungere gli obiettivi aziendali."
+    },
+    {
+        topic: "Salute & Medico (Khám bệnh / Chăm sóc sức khỏe)",
+        img: "https://images.unsplash.com/photo-1584515933487-75982136b247?w=600",
+        sample: "<b>Miêu tả:</b> L'immagine mostra un medico che visita un paziente in ospedale con cura e professionalità.<br><b>Phân tích sâu:</b> La salute è il patrimonio più prezioso di ogni persona. Invece di fare una diagnosi fai-da-te su Google, è fondamentale rivolgersi a uno specialista per fare prevenzione ed evitare l'abuso di medicinali.<br><b>Liên hệ:</b> Mia madre è un medico, quindi fin da piccola ho imparato l'importanza di prendersi cura di se stessi e di seguire uno stile di vita sano."
+    },
+    {
+        topic: "Concerto & Opera (Buổi biểu diễn âm nhạc / Opera)",
+        img: "https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?w=600",
+        sample: "<b>Miêu tả:</b> Questa immagine raffigura un concerto dal vivo / un'opera lirica a teatro con artisti sul palco.<br><b>Phân tích sâu:</b> La musica, in particolare l'opera lirica italiana (come le opere di Verdi), è un pilastro della cultura mondiale. Anche se i giovani oggi preferiscono la musica pop, la musica classica conserva un valore eterno per rilassare la mente.<br><b>Liên hệ:</b> Mi piace molto ascoltare la musica classica la sera prima di dormire, mi aiuta a ridurre lo stress dopo una giornata di studio intenso."
+    },
+    {
+        topic: "Culturale Italia & Monumenti (Danh lam thắng cảnh Ý)",
+        img: "https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=600",
+        sample: "<b>Miêu tả:</b> Vediamo il maestoso Colosseo a Roma, uno dei monumenti più famosi al mondo.<br><b>Phân tích sâu:</b> L'Italia è un paese ricco di storia e cultura. Il turismo culturale in Italia attrae milioni di persone non solo per i monumenti, ma anche per la pelletteria artigianale e l'ottimo cibo tradizionale.<br><b>Liên hệ:</b> Se avessi l'opportunità di andare in Italia per il mio Master a Parma, farei sicuramente un viaggio a Roma con la mia famiglia để chiêm ngưỡng vẻ đẹp lịch sử này."
+    },
+    {
+        topic: "Sport (Hoạt động thể thao / Sức khỏe)",
+        img: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600",
+        sample: "<b>Miêu tả:</b> La foto mostra una persona che pratica sport (yoga / corsa) in modo attivo.<br><b>Phân tích sâu:</b> Praticare regolarmente attività fisica, all'aperto o al chiuso, aiuta a mantenere un corpo sano e una mente equilibrata, riducendo l'ansia della vita quotidiana.<br><b>Liên hệ:</b> Anche se sono molto occupata con lo studio della lingua e della statistica, cerco sempre di mantenere uno stile di vita attivo facendo un po' di esercizio fisico."
+    }
+];
+
+// --- BIẾN TOÀN CỤC ĐIỀU KHIỂN HỆ THỐNG ---
+let currentTimer = null;
+let recognition = null;
+let p1CurrentQuestions = [];
+let p1CurrentIndex = 0;
+
+// Khởi tạo Speech Recognition (Nhận diện giọng nói)
+if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SpeechRecognition();
+    recognition.lang = 'it-IT'; // Thi nói tiếng Ý CILS
+    recognition.continuous = true;
+    recognition.interimResults = true;
+}
+
+// Hàm đếm ngược tổng quát
+function startCountdown(durationSeconds, labelText, onComplete) {
+    clearInterval(currentTimer);
+    const timerDisplay = document.getElementById('timer');
+    const statusDisplay = document.getElementById('status-text');
+    
+    timerDisplay.style.display = 'block';
+    statusDisplay.style.display = 'block';
+    statusDisplay.innerText = labelText;
+
+    let timeLeft = durationSeconds;
+    
+    function updateTimer() {
+        let minutes = Math.floor(timeLeft / 60);
+        let seconds = timeLeft % 60;
+        minutes = minutes < 10 ? '0' + minutes : minutes;
+        seconds = seconds < 10 ? '0' + seconds : seconds;
+        timerDisplay.innerText = minutes + ':' + seconds;
+        
+        if (timeLeft <= 0) {
+            clearInterval(currentTimer);
+            onComplete();
+        }
+        timeLeft--;
+    }
+    
+    updateTimer();
+    currentTimer = setInterval(updateTimer, 1000);
+}
+
+// BẮT ĐẦU PHẦN 1
+function startPart1() {
+    document.getElementById('section-p2').classList.remove('active');
+    document.getElementById('section-p1').classList.add('active');
+    if(recognition) recognition.stop();
+
+    // Lấy ngẫu nhiên 1 chủ đề từ 8 chủ đề
+    const topics = Object.keys(part1Data);
+    const randomTopic = topics[Math.floor(Math.random() * topics.length)];
+    document.getElementById('p1-topic-title').innerText = "Chủ đề ngẫu nhiên: " + randomTopic;
+
+    // Lấy tất cả câu hỏi của chủ đề đó, xáo trộn và lấy ra tối đa 4 câu
+    let allQuestions = [...part1Data[randomTopic]];
+    allQuestions.sort(() => Math.random() - 0.5);
+    p1CurrentQuestions = allQuestions.slice(0, 4);
+    
+    p1CurrentIndex = 0;
+    showQuestionP1();
+}
+
+function showQuestionP1() {
+    if (p1CurrentIndex >= p1CurrentQuestions.length) {
+        document.getElementById('p1-question-num').innerText = "HOÀN THÀNH PHẦN 1!";
+        document.getElementById('p1-question').innerText = "Bạn đã trả lời xong 4 câu hỏi. Hãy chuyển sang Phần 2.";
+        document.getElementById('p1-hints').innerHTML = "";
+        document.getElementById('btn-next-q').style.display = 'none';
+        clearInterval(currentTimer);
+        if(recognition) recognition.stop();
+        return;
+    }
+
+    document.getElementById('p1-question-num').innerText = `Câu hỏi ${p1CurrentIndex + 1} / ${p1CurrentQuestions.length}`;
+    const currentQObj = p1CurrentQuestions[p1CurrentIndex];
+    document.getElementById('p1-question').innerText = currentQObj.q;
+    
+    // Hiển thị từ khóa gợi ý dạng badge gọn gàng để kích hoạt trí nhớ mà không làm loãng ý
+    const hintsContainer = document.getElementById('p1-hints');
+    hintsContainer.innerHTML = "";
+    currentQObj.hints.forEach(hint => {
+        const badge = document.createElement('span');
+        badge.className = 'keyword-badge';
+        badge.innerText = hint;
+        hintsContainer.appendChild(badge);
+    });
+
+    document.getElementById('btn-next-q').style.display = 'none';
+    document.getElementById('p1-transcript').innerText = "Đang trong thời gian chuẩn bị...";
+
+    // Thiết lập thời gian: 1 phút chuẩn bị (60s)
+    startCountdown(60, "Thời gian chuẩn bị (1 phút)", () => {
+        // Hết thời gian chuẩn bị chuyển sang thời gian nói (Phần 1 tự do nói, ở đây đặt mốc 1p30s hoặc bấm chuyển)
+        startSpeakingP1();
+    });
+}
+
+function startSpeakingP1() {
+    document.getElementById('p1-transcript').innerText = "[Micro đang bật...] Hãy nói tiếng Ý ngay...";
+    document.getElementById('btn-next-q').style.display = 'inline-block'; // Cho phép bấm qua câu khi nói xong
+    
+    if (recognition) {
+        try {
+            recognition.start();
+            recognition.onresult = function(event) {
+                let resultText = "";
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        resultText += event.results[i][0].transcript + " ";
+                    }
+                }
+                if(resultText) {
+                    document.getElementById('p1-transcript').innerText = resultText;
+                }
+            };
+        } catch(e) { console.log("Mic already started"); }
+    }
+
+    // Thời gian nói cho mỗi câu: tối đa 2 phút (120s)
+    startCountdown(120, "Hệ thống đang ghi âm... Bạn hãy nói!", () => {
+        nextQuestionP1();
+    });
+}
+
+function nextQuestionP1() {
+    if(recognition) recognition.stop();
+    p1CurrentIndex++;
+    showQuestionP1();
+}
+
+
+// BẮT ĐẦU PHẦN 2: TẢ TRANH
+function startPart2() {
+    document.getElementById('section-p1').classList.remove('active');
+    document.getElementById('section-p2').classList.add('active');
+    document.getElementById('p2-sample').style.display = 'none';
+    document.getElementById('btn-show-sample').style.display = 'none';
+    if(recognition) recognition.stop();
+
+    // Lấy ngẫu nhiên một bức tranh từ kho dữ liệu ảnh đặc định
+    const randomImgObj = part2Data[Math.floor(Math.random() * part2Data.length)];
+    
+    document.getElementById('p2-topic-title').innerText = "Chủ đề: " + randomImgObj.topic;
+    document.getElementById('p2-image').src = randomImgObj.img;
+    document.getElementById('p2-sample-content').innerHTML = randomImgObj.sample;
+    document.getElementById('p2-transcript').innerText = "Đang trong thời gian chuẩn bị học hình ảnh...";
+
+    // Thời gian chuẩn bị tả tranh chuẩn CILS: 1 phút 30 giây (90s)
+    startCountdown(90, "Thời gian chuẩn bị tả tranh (1p30s)", () => {
+        startSpeakingP2();
+    });
+}
+
+function startSpeakingP2() {
+    document.getElementById('p2-transcript').innerText = "[Micro đang bật...] Hãy bắt đầu miêu tả và liên hệ thực tế bằng tiếng Ý...";
+    
+    if (recognition) {
+        try {
+            recognition.start();
+            recognition.onresult = function(event) {
+                let resultText = "";
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        resultText += event.results[i][0].transcript + " ";
+                    }
+                }
+                if(resultText) {
+                    document.getElementById('p2-transcript').innerText = resultText;
+                }
+            };
+        } catch(e) {}
+    }
+
+    // Thời gian nói tả tranh: 3 phút (180s)
+    startCountdown(180, "Thời gian nói bài tả tranh (Tối đa 3 phút)", () => {
+        stopSpeakingP2();
+    });
+}
+
+function stopSpeakingP2() {
+    if(recognition) recognition.stop();
+    clearInterval(currentTimer);
+    document.getElementById('status-text').innerText = "ĐÃ HẾT GIỜ NÓI PHẦN 2";
+    document.getElementById('btn-show-sample').style.display = 'inline-block';
+}
+
+function showSampleEssay() {
+    document.getElementById('p2-sample').style.display = 'block';
+}
+</script>
+
+</body>
+</html>
